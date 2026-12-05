@@ -1,29 +1,17 @@
 """
 Règles métier des ventes : on ne crée ni n'annule JAMAIS une vente autrement.
 """
-from decimal import ROUND_HALF_UP, Decimal
+from decimal import Decimal
 
 from django.db import transaction
 from django.utils import timezone
 
-from entreprises.models import Devise, Entreprise
+from entreprises.devises import convertir
+from entreprises.models import Entreprise
 from stock.models import TypeMouvement
 from stock.services import enregistrer_mouvement
 
 from .models import LigneVente, ModePaiement, StatutVente, Vente
-
-CENTIME = Decimal("0.01")
-
-
-def convertir(montant, devise_source, devise_cible, taux_usd_cdf):
-    """Convertit un montant entre CDF et USD, arrondi au centime (arrondi commercial)."""
-    if devise_source == devise_cible:
-        resultat = montant
-    elif devise_source == Devise.USD:  # USD -> CDF
-        resultat = montant * taux_usd_cdf
-    else:  # CDF -> USD
-        resultat = montant / taux_usd_cdf
-    return Decimal(resultat).quantize(CENTIME, rounding=ROUND_HALF_UP)
 
 
 @transaction.atomic
