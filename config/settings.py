@@ -51,6 +51,7 @@ INSTALLED_APPS = [
     "stock",
     "ventes",
     "depenses",
+    "businessplan",
 ]
 
 MIDDLEWARE = [
